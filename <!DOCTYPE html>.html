@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Dose · Analgesia Veterinária</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --paper: #f6f3ed;
+  --ink: #1c2a33;
+  --ink-soft: #4b5a63;
+  --line: #d8d2c4;
+  --amber: #c97a2b;
+  --amber-soft: #f0dcc0;
+  --sage: #6f8d76;
+  --sage-soft: #dde7da;
+  --white: #fffdf9;
+  --danger: #a8432f;
+  --radius: 4px;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Source Sans 3', sans-serif;
+  min-height:100vh;
+  padding:32px 16px 64px;
+}
+
+.wrap{max-width:880px;margin:0 auto;}
+
+/* HEADER */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  border-bottom:2px solid var(--ink);
+  padding-bottom:18px;
+  margin-bottom:28px;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.brand-eyebrow{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--amber);
+  font-weight:600;
+  margin:0 0 6px;
+}
+h1{
+  font-size:28px;
+  margin:0;
+  font-weight:800;
+  letter-spacing:-0.01em;
+  line-height:1.1;
+}
+.species-tags{display:flex;gap:8px;}
+.tag{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  padding:5px 10px;
+  border-radius:100px;
+  border:1px solid var(--line);
+  color:var(--ink-soft);
+  background:var(--white);
+}
+
+/* LAYOUT */
+.grid{
+  display:grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap:24px;
+}
+@media (max-width:720px){ .grid{grid-template-columns:1fr;} }
+
+.card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px;
+}
+.card h2{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:12px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin:0 0 16px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.card h2 .num{color:var(--amber); font-weight:700;}
+
+label{
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+select, input[type=number]{
+  width:100%;
+  font-family:'Source Sans 3', sans-serif;
+  font-size:16px;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:var(--paper);
+  color:var(--ink);
+  margin-bottom:16px;
+}
+select:focus, input:focus{
+  outline:2px solid var(--amber);
+  outline-offset:1px;
+  background:var(--white);
+}
+
+.field-row{display:flex; gap:12px;}
+.field-row > div{flex:1;}
+
+.species-toggle{
+  display:flex;
+  gap:8px;
+  margin-bottom:16px;
+}
+.species-toggle button{
+  flex:1;
+  font-family:'Source Sans 3', sans-serif;
+  font-weight:600;
+  font-size:14px;
+  padding:10px;
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink-soft);
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.species-toggle button.active{
+  background:var(--ink);
+  color:var(--white);
+  border-color:var(--ink);
+}
+.species-toggle button:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+
+.dose-meta{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:12px;
+  color:var(--ink-soft);
+  background:var(--paper);
+  border:1px dashed var(--line);
+  border-radius:var(--radius);
+  padding:10px 12px;
+  margin-bottom:16px;
+  line-height:1.6;
+}
+.dose-meta b{color:var(--ink);}
+
+/* RESULT / SYRINGE */
+.result-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+.syringe-wrap{
+  width:100%;
+  margin:6px 0 14px;
+}
+.readout{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:46px;
+  font-weight:700;
+  color:var(--ink);
+  line-height:1;
+  margin-top:8px;
+}
+.readout span{font-size:18px; color:var(--ink-soft); font-weight:500;}
+.readout-label{
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  color:var(--amber);
+  font-weight:700;
+  margin-top:4px;
+  font-family:'IBM Plex Mono', monospace;
+}
+.alert-band{
+  width:100%;
+  margin-top:16px;
+  padding:10px 12px;
+  border-radius:var(--radius);
+  font-size:13px;
+  text-align:left;
+  display:none;
+  font-weight:600;
+}
+.alert-band.show{display:block;}
+.alert-band.over{background:#f7e3dd; color:var(--danger); border:1px solid #e7b6a6;}
+
+/* TABLE */
+.table-section{margin-top:28px;}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13.5px;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+thead th{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--ink-soft);
+  text-align:left;
+  padding:10px 12px;
+  border-bottom:2px solid var(--ink);
+  background:var(--paper);
+}
+tbody td{
+  padding:10px 12px;
+  border-bottom:1px solid var(--line);
+  color:var(--ink);
+}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#fbf8f2;}
+.mono{font-family:'IBM Plex Mono', monospace;}
+.tag-mini{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10px;
+  padding:2px 7px;
+  border-radius:100px;
+  font-weight:700;
+}
+.tag-mini.dog{background:var(--sage-soft); color:#3e5c45;}
+.tag-mini.cat{background:var(--amber-soft); color:#8a4f17;}
+
+footer{
+  margin-top:32px;
+  font-size:12.5px;
+  color:var(--ink-soft);
+  line-height:1.6;
+  border-top:1px solid var(--line);
+  padding-top:16px;
+}
+footer b{color:var(--danger);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="brand-eyebrow">Clínica · Suporte à decisão</p>
+      <h1>Calculadora de Dose<br>Analgesia — Cães e Gatos</h1>
+    </div>
+    <div class="species-tags">
+      <span class="tag">Peso × Dose ÷ Concentração</span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- INPUT CARD -->
+    <div class="card">
+      <h2><span class="num">01</span> Dados do paciente</h2>
+
+      <div class="species-toggle" id="speciesToggle">
+        <button data-species="cao" class="active">🐕 Cão</button>
+        <button data-species="gato">🐈 Gato</button>
+      </div>
+
+      <label for="peso">Peso do paciente (kg)</label>
+      <input type="number" id="peso" min="0" step="0.1" placeholder="Ex: 12.5" value="10">
+
+      <label for="medicamento">Medicamento</label>
+      <select id="medicamento"></select>
+
+      <div class="field-row">
+        <div>
+          <label for="doseInput">Dose (mg/kg)</label>
+          <input type="number" id="doseInput" step="0.01">
+        </div>
+        <div>
+          <label for="concInput">Concentração (mg/mL)</label>
+          <input type="number" id="concInput" step="0.01">
+        </div>
+      </div>
+
+      <div class="dose-meta" id="doseMeta"></div>
+    </div>
+
+    <!-- RESULT CARD -->
+    <div class="card result-card">
+      <h2><span class="num">02</span> Volume a administrar</h2>
+
+      <div class="syringe-wrap">
+        <svg id="syringeSvg" viewBox="0 0 320 90" width="100%" height="90" xmlns="http://www.w3.org/2000/svg">
+          <!-- needle -->
+          <rect x="0" y="42" width="22" height="6" fill="#9aa3a8"/>
+          <!-- barrel -->
+          <rect x="22" y="28" width="250" height="34" rx="3" fill="#fffdf9" stroke="#1c2a33" stroke-width="2"/>
+          <!-- fill -->
+          <rect id="fillRect" x="24" y="30" width="0" height="30" fill="#c97a2b" opacity="0.55"/>
+          <!-- tick marks every 10% -->
+          <g id="ticks" stroke="#1c2a33" stroke-width="1"></g>
+          <!-- plunger flange -->
+          <rect x="272" y="20" width="8" height="50" fill="#1c2a33"/>
+          <rect x="280" y="38" width="28" height="14" rx="2" fill="#1c2a33"/>
+        </svg>
+      </div>
+
+      <div class="readout-label">Dose calculada</div>
+      <div class="readout" id="readoutVal">0.00<span> mL</span></div>
+
+      <div class="alert-band over" id="alertOver">⚠ Volume alto para a seringa de referência (3 mL) — confirme cálculo e via de administração.</div>
+    </div>
+
+  </div>
+
+  <div class="table-section">
+    <div class="card">
+      <h2><span class="num">03</span> Tabela de referência (exemplo — Smart Vet)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Medicamento</th>
+            <th>Espécie</th>
+            <th>Dose (mg/kg)</th>
+            <th>Concentração</th>
+            <th>Via</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    <b>Atenção:</b> os valores desta tabela são ilustrativos, criados apenas para demonstrar o funcionamento da calculadora. Substitua-os pelos dados reais do seu protocolo / tabela do Smart Vet antes do uso clínico. Sempre confira a dose com uma referência farmacológica validada (ex: Plumb's) e o julgamento clínico do médico veterinário responsável.
+  </footer>
+
+</div>
+
+<script>
+// ---------- DADOS DE EXEMPLO (substituir pelos dados reais do Smart Vet) ----------
+const DRUGS = [
+  { nome: "Dipirona (Metamizol)", especie: "ambos", dose: 25,   conc: 500, via: "IV / IM lenta" },
+  { nome: "Tramadol",             especie: "cao",   dose: 3,    conc: 50,  via: "IV / IM" },
+  { nome: "Tramadol",             especie: "gato",  dose: 1.5,  conc: 50,  via: "IV / IM" },
+  { nome: "Metadona",             especie: "ambos", dose: 0.2,  conc: 10,  via: "IV / IM" },
+  { nome: "Meloxicam",            especie: "cao",   dose: 0.2,  conc: 5,   via: "SC / VO" },
+  { nome: "Meloxicam",            especie: "gato",  dose: 0.1,  conc: 5,   via: "SC" },
+  { nome: "Cetoprofeno",          especie: "ambos", dose: 1,    conc: 100, via: "SC / IV" },
+  { nome: "Cetamina (analgesia)", especie: "ambos", dose: 0.5,  conc: 100, via: "IV (CRI/bolus)" },
+  { nome: "Buprenorfina",         especie: "ambos", dose: 0.02, conc: 0.3, via: "IV / IM / OTM" },
+];
+
+const speciesLabel = { cao: "Cão", gato: "Gato", ambos: "Cão / Gato" };
+
+let currentSpecies = "cao";
+
+const elPeso = document.getElementById('peso');
+const elMed = document.getElementById('medicamento');
+const elDose = document.getElementById('doseInput');
+const elConc = document.getElementById('concInput');
+const elMeta = document.getElementById('doseMeta');
+const elReadout = document.getElementById('readoutVal');
+const elFill = document.getElementById('fillRect');
+const elAlert = document.getElementById('alertOver');
+const elTicks = document.getElementById('ticks');
+const elTableBody = document.getElementById('tableBody');
+
+const SYRINGE_MAX_ML = 3;     // seringa de referência visual
+const BARREL_X = 24, BARREL_W = 246;
+
+function buildTicks(){
+  let html = '';
+  for(let i=1;i<10;i++){
+    const x = BARREL_X + (BARREL_W * i/10);
+    const h = (i % 5 === 0) ? 14 : 8;
+    html += `<line x1="${x}" y1="${30 + (30-h)/2}" x2="${x}" y2="${30 + (30-h)/2 + h}" />`;
+  }
+  elTicks.innerHTML = html;
+}
+buildTicks();
+
+function populateDrugs(){
+  const filtered = DRUGS.filter(d => d.especie === currentSpecies || d.especie === "ambos");
+  elMed.innerHTML = filtered.map((d,i) => `<option value="${i}">${d.nome}</option>`).join('');
+  elMed.dataset.filtered = JSON.stringify(filtered);
+  onDrugChange();
+}
+
+function onDrugChange(){
+  const filtered = JSON.parse(elMed.dataset.filtered);
+  const drug = filtered[elMed.value];
+  if(!drug) return;
+  elDose.value = drug.dose;
+  elConc.value = drug.conc;
+  elMeta.innerHTML = `<b>${drug.nome}</b> · ${speciesLabel[drug.especie]} · via ${drug.via}`;
+  calculate();
+}
+
+function calculate(){
+  const peso = parseFloat(elPeso.value) || 0;
+  const dose = parseFloat(elDose.value) || 0;
+  const conc = parseFloat(elConc.value) || 0;
+
+  let volume = 0;
+  if(conc > 0) volume = (peso * dose) / conc;
+
+  elReadout.innerHTML = `${volume.toFixed(2)}<span> mL</span>`;
+
+  const pct = Math.min(volume / SYRINGE_MAX_ML, 1);
+  elFill.setAttribute('width', (BARREL_W * pct).toFixed(1));
+
+  if(volume > SYRINGE_MAX_ML){
+    elAlert.classList.add('show');
+  } else {
+    elAlert.classList.remove('show');
+  }
+}
+
+function renderTable(){
+  elTableBody.innerHTML = DRUGS.map(d => `
+    <tr>
+      <td>${d.nome}</td>
+      <td>
+        ${d.especie === 'ambos'
+          ? '<span class="tag-mini dog">CÃO</span> <span class="tag-mini cat">GATO</span>'
+          : d.especie === 'cao'
+            ? '<span class="tag-mini dog">CÃO</span>'
+            : '<span class="tag-mini cat">GATO</span>'}
+      </td>
+      <td class="mono">${d.dose} mg/kg</td>
+      <td class="mono">${d.conc} mg/mL</td>
+      <td>${d.via}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('speciesToggle').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  document.querySelectorAll('#speciesToggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSpecies = btn.dataset.species;
+  populateDrugs();
+});
+
+elMed.addEventListener('change', onDrugChange);
+[elPeso, elDose, elConc].forEach(el => el.addEventListener('input', calculate));
+
+populateDrugs();
+renderTable();
+</script>
+</body>
+</html>
